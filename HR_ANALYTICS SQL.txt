@@ -1,0 +1,142 @@
+Enter password: ***********
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+Your MySQL connection id is 15
+Server version: 8.0.42 MySQL Community Server - GPL
+
+Copyright (c) 2000, 2025, Oracle and/or its affiliates.
+
+Oracle is a registered trademark of Oracle Corporation and/or its
+affiliates. Other names may be trademarks of their respective
+owners.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+mysql> use hr_analytics;
+Database changed
+mysql> select count(*) from hr_data;
++----------+
+| count(*) |
++----------+
+|    50000 |
++----------+
+1 row in set (0.03 sec)
+
+mysql> #overall attrition rate#
+mysql> select ROUND(AVG(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) * 100, 2) AS Overall_Attrition_Rate_Percentage from hr_data;
++-----------------------------------+
+| Overall_Attrition_Rate_Percentage |
++-----------------------------------+
+|                             50.21 |
++-----------------------------------+
+1 row in set (0.17 sec)
+
+mysql> #Average attrition rate for all departments#
+mysql> select Department, ROUND(AVG(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) * 100,2) AS Attrition_Rate_Percentage from hr_data group by Departments;
+ERROR 1054 (42S22): Unknown column 'Departments' in 'group statement'
+mysql> SELECT
+    ->     ->     Department,
+    ->     ->     ROUND(AVG(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) * 100, 2) AS Attrition_Rate_Percentage
+    ->     -> FROM hr_data
+    ->     -> GROUP BY Department;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '->     Department,
+    ->     ROUND(AVG(CASE WHEN Attrition = 'Yes' THEN 1 ELSE ' at line 2
+mysql> #Average attrition rate for all departments#
+mysql> select Department, ROUND(AVG(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) * 100,2) As Attrition_Rate_Percentage from hr_data group by Department;
++------------------------+---------------------------+
+| Department             | Attrition_Rate_Percentage |
++------------------------+---------------------------+
+| Software               |                     50.54 |
+| Hardware               |                     49.44 |
+| Human Resources        |                     49.86 |
+| Support                |                     50.19 |
+| Sales                  |                     50.02 |
+| Research & Development |                     51.21 |
++------------------------+---------------------------+
+6 rows in set (0.36 sec)
+
+mysql> #Average Hourly Rate of Male Research Scientist#
+mysql> select ROUND(AVG(HourlyRate),2) As Avg_HourlyRate_Male_RS from hr_data where Gender = 'Male' AND jobrole = 'Research scientist';
++------------------------+
+| Avg_HourlyRate_Male_RS |
++------------------------+
+|                 114.45 |
++------------------------+
+1 row in set (0.17 sec)
+
+mysql> #Avg working years for Each Department#
+mysql> select Department, ROUND(AVG(TotalWorkingYears),2) AS Avg_WorkingYears from hr_data group by Department;
++------------------------+------------------+
+| Department             | Avg_WorkingYears |
++------------------------+------------------+
+| Software               |            20.65 |
+| Hardware               |            20.48 |
+| Human Resources        |            20.45 |
+| Support                |            20.48 |
+| Sales                  |            20.62 |
+| Research & Development |            20.30 |
++------------------------+------------------+
+6 rows in set (0.27 sec)
+
+mysql> #Jobrole Vs worklife Balance#
+mysql> select jobrole, ROUND(AVG(WorkLifeBalance),2) As Avg_WorkLife_Balance from hr_data group by jobrole order by Avg_WorkLife_Balance desc;
++---------------------------+----------------------+
+| jobrole                   | Avg_WorkLife_Balance |
++---------------------------+----------------------+
+| Developer                 |                 2.51 |
+| Healthcare Representative |                 2.51 |
+| Human Resources           |                 2.51 |
+| Research Scientist        |                 2.51 |
+| Manufacturing Director    |                 2.50 |
+| Manager                   |                 2.50 |
+| Sales Representative      |                 2.50 |
+| Research Director         |                 2.49 |
+| Laboratory Technician     |                 2.49 |
+| Sales Executive           |                 2.47 |
++---------------------------+----------------------+
+10 rows in set (0.28 sec)
+
+mysql> Attrition rate Vs Year since last promotion#
+    -> select ROUND(AVG(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) * 100, 2) As Attrition_Rate_Percentage, ROUND(AVG(YearsSinceLastPromotion),2) AS Avg_Years_Since_Last_Promotion from hr_data;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'Attrition rate Vs Year since last promotion
+select ROUND(AVG(CASE WHEN Attrition' at line 1
+mysql> select ROUND(AVG(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) * 100, 2) As Attrition_Rate_Percentage, ROUND(AVG(YearsSinceLastPromotion), 2) AS Avg_Years_Since_Last_Promotion from hr_data;
++---------------------------+--------------------------------+
+| Attrition_Rate_Percentage | Avg_Years_Since_Last_Promotion |
++---------------------------+--------------------------------+
+|                     50.21 |                           5.87 |
++---------------------------+--------------------------------+
+1 row in set (0.12 sec)
+
+mysql> #Total Employees by Department#
+mysql> select Department, COUNT(*) AS Total_Employees from hr_data group by Department order by Total_Employees DESC;
++------------------------+-----------------+
+| Department             | Total_Employees |
++------------------------+-----------------+
+| Sales                  |            8453 |
+| Human Resources        |            8418 |
+| Software               |            8336 |
+| Research & Development |            8319 |
+| Support                |            8305 |
+| Hardware               |            8169 |
++------------------------+-----------------+
+6 rows in set (0.34 sec)
+
+mysql> #Education Field by Average Attrition Rate#
+mysql> select EducationField, ROUND(AVG(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) * 100,2) As Avg_Attrition_Rate_Percentage from hr_data group by EducationalField order by Avg_Attrition_Rate_Percentage desc;
+ERROR 1054 (42S22): Unknown column 'EducationalField' in 'group statement'
+mysql> select EducationField, ROUND(AVG(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) * 100,2) As Avg_Attrition_Rate_Percentage from hr_data group by Education Field order by Avg_Attrition _Rate_Percentage desc;
+ERROR 1064 (42000): You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'Field order by Avg_Attrition _Rate_Percentage desc' at line 1
+mysql> select EducationField, ROUND(AVG(CASE WHEN Attrition = 'Yes' THEN 1 ELSE 0 END) * 100,2) As Avg_Attrition_Rate_Percentage from hr_data group by EducationField order by Avg_Attrition_Rate_Percentage desc;
++------------------+-------------------------------+
+| EducationField   | Avg_Attrition_Rate_Percentage |
++------------------+-------------------------------+
+| Medical          |                         50.81 |
+| Other            |                         50.62 |
+| Human Resources  |                         50.28 |
+| Marketing        |                         50.07 |
+| Technical Degree |                         50.06 |
+| Life Sciences    |                         49.41 |
++------------------+-------------------------------+
+6 rows in set (0.29 sec)
+
+mysql>
